@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local settings (copy .env.example to create your own)
+.env
+.env.*
+!.env.example
+
+# Test run output (logs, Allure results/report/history, Playwright traces)
+reports/
+allure-results/
+allure-report/
+test-results/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

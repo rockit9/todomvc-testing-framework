@@ -1,0 +1,46 @@
+# Install once:  poetry run pre-commit install
+# Run on demand: poetry run pre-commit run --all-files
+#
+# ruff and mypy run as `local` hooks from the Poetry venv, so the hooks use
+# exactly the versions pinned in poetry.lock: one source of truth, no drift
+# between "passes on my machine" and "passes in the hook".
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: ruff-lint
+        name: ruff (lint)
+        entry: poetry run ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: ruff (format)
+        entry: poetry run ruff format
+        language: system
+        types: [python]
+
+      - id: mypy
+        name: mypy (strict)
+        entry: poetry run mypy
+        language: system
+        types: [python]
+        pass_filenames: false   # check the whole project, configured in pyproject.toml
+
+      - id: poetry-check
+        name: poetry check (pyproject.toml / lock in sync)
+        entry: poetry check --lock
+        language: system
+        files: ^(pyproject\.toml|poetry\.lock)$
+        pass_filenames: false

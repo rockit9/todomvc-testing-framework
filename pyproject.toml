@@ -1,0 +1,84 @@
+[project]
+name = "todomvc-testing-framework"
+version = "1.0.0"
+description = "Playwright + pytest UI test suite for the TodoMVC demo app"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "playwright (>=1.49,<2.0)",
+    "pytest (>=8.3,<10.0)",
+    "pytest-playwright (>=0.6,<1.0)",
+    "allure-pytest (>=2.13,<3.0)",
+    "python-dotenv (>=1.0,<2.0)",
+]
+
+[tool.poetry]
+# The `todomvc` package (page objects + page elements) lives in src/.
+packages = [{ include = "todomvc", from = "src" }]
+
+[tool.poetry.group.dev.dependencies]
+ruff = ">=0.8,<1.0"
+mypy = ">=1.13,<2.0"
+pre-commit = ">=4.0,<5.0"
+
+[build-system]
+requires = ["poetry-core>=2.0,<3.0"]
+build-backend = "poetry.core.masonry.api"
+
+# --------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "."]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "B",        # flake8-bugbear
+    "UP",       # pyupgrade
+    "SIM",      # flake8-simplify
+    "PT",       # flake8-pytest-style
+    "RET",      # flake8-return
+    "RUF",      # ruff-specific
+    "D",        # pydocstyle: every module, class, method and function has a docstring
+]
+ignore = [
+    "D104",     # package docstrings in __init__.py aren't required
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Non-Latin and look-alike characters (Cyrillic "і", full-width digits, en
+# dashes) are intentional test inputs here, not typos.
+"test_data/**" = ["RUF001"]
+"tests/**" = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["todomvc", "test_data"]
+combine-as-imports = true
+
+# --------------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "tests", "test_data", "conftest.py"]
+explicit_package_bases = true
+mypy_path = ["src", "."]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# Test functions get their arguments from fixtures; requiring full annotations
+# on every test adds noise without catching real bugs.
+module = ["tests.*", "conftest"]
+disallow_untyped_decorators = false
+
+[[tool.mypy.overrides]]
+# allure-pytest ships no type information, so its decorators and helpers count
+# as "untyped calls" under strict mode.
+module = ["tests.*", "conftest", "todomvc.steps"]
+disallow_untyped_calls = false
